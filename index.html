@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glean — Overview for Five9</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HERO ─────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #0a0f2e 0%, #111840 55%, #0d1535 100%);
+      padding: 80px 40px 72px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(53,53,243,0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8FA8FF;
+      background: rgba(53,53,243,0.12);
+      border: 1px solid rgba(53,53,243,0.30);
+      border-radius: 20px;
+      padding: 5px 14px;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 0.1s;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      font-weight: 700;
+      color: #f5f5f7;
+      line-height: 1.1;
+      max-width: 760px;
+      margin: 0 auto 18px;
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 0.25s;
+    }
+    .hero h1 span { color: #7B8FFF; }
+    .hero-sub {
+      font-size: 17px;
+      color: #a1a1a6;
+      max-width: 560px;
+      margin: 0 auto;
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 0.4s;
+    }
+    .hero-logo-wrap {
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 0.0s;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .logo-lockup {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: #fff;
+      padding: 14px 28px;
+      border-radius: 16px;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.15);
+    }
+    .logo-lockup img {
+      height: 36px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+    .logo-lockup img.glean-logo {
+      height: auto;
+      width: 220px;
+    }
+    .logo-x {
+      font-size: 20px;
+      font-weight: 300;
+      color: #ccc;
+      line-height: 1;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .glean-wordmark {
+      font-size: 36px;
+      font-weight: 700;
+      color: #3535F3;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* ── LAYOUT ───────────────────────────────────────────── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── CONTEXT BANNER (Ajay conversation) ──────────────── */
+    .context-section {
+      padding: 56px 24px 0;
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 0.55s;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6e6e73;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #1d1d1f;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+    .section-subtitle {
+      font-size: 15px;
+      color: #6e6e73;
+      margin-bottom: 28px;
+    }
+
+    .context-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 8px 24px rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .context-card .quote-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #5B6EF5, #3535F3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .quote-person strong { display: block; font-size: 14px; font-weight: 600; }
+    .quote-person span { font-size: 12px; color: #6e6e73; }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 20px;
+    }
+    @media (max-width: 560px) { .insight-grid { grid-template-columns: 1fr; } }
+    .insight-chip {
+      background: #f5f5f7;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: #1d1d1f;
+      border: 1px solid rgba(0,0,0,0.06);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .insight-chip:hover { background: #ebebf0; transform: translateY(-1px); }
+    .insight-chip .chip-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #86868b;
+      margin-bottom: 4px;
+    }
+    .chip-red { border-left: 3px solid #ff3b30; }
+    .chip-yellow { border-left: 3px solid #ff9f0a; }
+    .chip-blue { border-left: 3px solid #F26522; }
+    .chip-green { border-left: 3px solid #30d158; }
+
+    .blockquote {
+      border-left: 3px solid #F26522;
+      margin: 20px 0 0;
+      padding: 14px 18px;
+      background: #fff5ef;
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+      color: #1d1d1f;
+      font-style: italic;
+    }
+
+    /* ── MAIN SECTIONS ────────────────────────────────────── */
+    .section {
+      padding: 56px 24px 0;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07), 0 8px 24px rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.06);
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      box-shadow: 0 2px 6px rgba(0,0,0,0.09), 0 16px 40px rgba(0,0,0,0.08);
+      transform: translateY(-2px);
+    }
+
+    .card p {
+      font-size: 15px;
+      color: #3a3a3c;
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+    .card p:last-child { margin-bottom: 0; }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+    @media (max-width: 640px) { .pillars { grid-template-columns: 1fr; } }
+    .pillar {
+      background: #f5f5f7;
+      border-radius: 12px;
+      padding: 18px 16px;
+      text-align: center;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .pillar-icon { font-size: 26px; margin-bottom: 8px; }
+    .pillar-title { font-size: 13px; font-weight: 600; color: #1d1d1f; margin-bottom: 4px; }
+    .pillar-desc { font-size: 12px; color: #6e6e73; line-height: 1.45; }
+
+    /* ── USE CASE ROWS ───────────────────────────────────── */
+    .use-case-list { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .use-case-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px;
+      background: #f5f5f7;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.05);
+      transition: background 0.2s ease;
+    }
+    .use-case-row:hover { background: #ebebf0; }
+    .use-case-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .use-case-body strong { display: block; font-size: 14px; font-weight: 600; color: #1d1d1f; margin-bottom: 3px; }
+    .use-case-body span { font-size: 13px; color: #6e6e73; line-height: 1.45; }
+
+    /* ── CUSTOMER CARDS ──────────────────────────────────── */
+    .customer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    @media (max-width: 600px) { .customer-grid { grid-template-columns: 1fr; } }
+    .customer-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      border: 1px solid rgba(0,0,0,0.07);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      transition: box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .customer-card:hover {
+      box-shadow: 0 2px 6px rgba(0,0,0,0.09), 0 12px 32px rgba(0,0,0,0.07);
+      transform: translateY(-2px);
+    }
+    .customer-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .logo-badge {
+      background: linear-gradient(135deg, #1d1d1f, #3a3a3c);
+      color: #f5f5f7;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+    .customer-badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: #e8f5e9;
+      color: #1b7340;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .customer-card h4 { font-size: 15px; font-weight: 600; color: #1d1d1f; margin-bottom: 8px; }
+    .customer-card p { font-size: 13px; color: #3a3a3c; line-height: 1.55; margin-bottom: 10px; }
+    .win-stat {
+      font-size: 12px;
+      font-weight: 600;
+      color: #3535F3;
+      padding: 6px 12px;
+      background: #eef1ff;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    /* ── COMPETITOR CALLOUT ──────────────────────────────── */
+    .vs-card {
+      background: linear-gradient(135deg, #eef1ff, #e0e6ff);
+      border: 1px solid rgba(53,53,243,0.18);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-top: 24px;
+    }
+    .vs-card h4 { font-size: 15px; font-weight: 700; color: #3535F3; margin-bottom: 12px; }
+    .vs-row { display: flex; gap: 14px; margin-bottom: 10px; align-items: flex-start; }
+    .vs-row:last-child { margin-bottom: 0; }
+    .vs-check { color: #30d158; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .vs-row span { font-size: 13.5px; color: #1d1d1f; line-height: 1.45; }
+
+    /* ── FOOTER CTA ──────────────────────────────────────── */
+    .footer-cta {
+      margin: 56px 24px 64px;
+      background: linear-gradient(135deg, #0a0f2e, #111840);
+      border-radius: 20px;
+      padding: 48px 40px;
+      text-align: center;
+      color: #f5f5f7;
+      position: relative;
+      overflow: hidden;
+    }
+    .footer-cta::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 0%, rgba(53,53,243,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .footer-cta h3 { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+    .footer-cta p { font-size: 15px; color: #a1a1a6; max-width: 480px; margin: 0 auto 24px; }
+    .cta-btn {
+      display: inline-block;
+      background: #3535F3;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 28px;
+      border-radius: 980px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .cta-btn:hover { background: #2525d4; transform: scale(1.03); }
+    .cta-btn:active { transform: scale(0.97); }
+
+    /* ── DIVIDER ─────────────────────────────────────────── */
+    .divider { height: 1px; background: rgba(0,0,0,0.06); margin: 0 24px; }
+
+    /* ── ANIMATIONS ──────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .animate.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+
+    /* ── REDESIGNED CONTEXT CARD ─────────────────────────── */
+    .ajay-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+    .convo-tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 500;
+      color: #86868b;
+      background: #f5f5f7;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .insight-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0;
+    }
+    @media (max-width: 620px) { .insight-row { grid-template-columns: 1fr; } }
+    .insight-item {
+      display: flex;
+      gap: 12px;
+      padding: 16px 20px;
+      border-right: 1px solid rgba(0,0,0,0.06);
+    }
+    .insight-item:last-child { border-right: none; }
+    @media (max-width: 620px) {
+      .insight-item { border-right: none; border-bottom: 1px solid rgba(0,0,0,0.06); }
+      .insight-item:last-child { border-bottom: none; }
+    }
+    .insight-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .dot-yellow { background: #ff9f0a; }
+    .dot-red    { background: #ff3b30; }
+    .dot-blue   { background: #3535F3; }
+    .insight-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1d1d1f;
+      margin-bottom: 5px;
+      letter-spacing: 0.01em;
+    }
+    .insight-text {
+      font-size: 12.5px;
+      color: #6e6e73;
+      line-height: 1.5;
+    }
+
+    /* ── PRINT ───────────────────────────────────────────── */
+    @media print {
+      @page { margin: 0; size: 8.5in 999in; }
+      body { margin: 0; padding: 0.4in 0.6in; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .container, main { max-width: 100% !important; width: 100% !important; }
+      .card, .customer-card, .context-card { box-shadow: none !important; border: 1px solid rgba(0,0,0,0.1); }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      button, .cta-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <!-- Five9 × Glean Lockup -->
+  <div class="hero-logo-wrap">
+    <div class="logo-lockup">
+      <img src="https://scio-prod-be.glean.com/api/v1/downloadchatfile/00177bc4760445c2b0feef4ea04dfb12" alt="Five9" />
+      <span class="logo-x">×</span>
+      <span class="glean-wordmark">Glean</span>
+    </div>
+  </div>
+  <div class="hero-eyebrow">Prepared for Michelle Ho · Five9</div>
+  <h1>An Overview of Glean<br/><span>Based on Our Conversations with Five9</span></h1>
+  <p class="hero-sub">What we heard, what it means, and why Glean is the missing context layer across your engineering and product stack.</p>
+</section>
+
+<!-- CONTEXT SECTION -->
+<div class="context-section">
+  <div class="container">
+    <div class="section-label">Our Conversation</div>
+    <div class="section-title">What We Learned from Ajay, Five9 CPO</div>
+    <div class="section-subtitle">Here's what surfaced in our recent conversation — and why it matters for engineering.</div>
+
+    <div class="context-card animate">
+      <div class="ajay-header">
+        <div class="avatar">AJ</div>
+        <div class="quote-person">
+          <strong>Ajay Awatramani</strong>
+          <span>Chief Product Officer, Five9</span>
+        </div>
+        <div class="convo-tag">March 2026 · Discovery Call</div>
+      </div>
+
+      <div class="insight-row">
+        <div class="insight-item">
+          <div class="insight-dot dot-yellow"></div>
+          <div class="insight-content">
+            <div class="insight-title">Gemini Enterprise</div>
+            <div class="insight-text">Deployed org-wide — but adoption hasn't landed. "I don't think anyone's using it." No enablement or integration rollout in place.</div>
+          </div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-dot dot-red"></div>
+          <div class="insight-content">
+            <div class="insight-title">Fragmented AI Stack</div>
+            <div class="insight-text">Engineering on Copilot & Cursor. Product & design on Lovable, Replit, Gamma. Claude used individually. No unified layer across any of it.</div>
+          </div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-dot dot-blue"></div>
+          <div class="insight-content">
+            <div class="insight-title">Knowledge Silos</div>
+            <div class="insight-text">Context scattered across Jira, Aha, Confluence, Slack — each tool's AI works in isolation, with no cross-system layer tying workflows together.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: GLEAN HIGH LEVEL -->
+<div class="section">
+  <div class="container">
+    <div class="section-label">What Is Glean</div>
+    <div class="section-title">Enterprise Context — Not Just Another AI Tool</div>
+    <div class="section-subtitle">Glean isn't a replacement for your LLMs. It's the layer that makes all of them actually work.</div>
+
+    <div class="card animate">
+      <p>
+        Glean is an <strong>enterprise context platform</strong> — not an enterprise search product. Search was just the first way we brought that context to market. What we've actually built is a <strong>knowledge graph</strong> that maps 60+ signals across every person, document, tool, and activity in your company and turns that into a governed, permission-aware context layer for every LLM you use.
+      </p>
+      <p>
+        Think of it this way: Gemini, Claude, and GPT are powerful models — but they don't know anything about <em>your company</em>. They don't know what Jira ticket connects to what Slack thread, or what design decision was made in Confluence last quarter. Glean does. And it feeds that context to whichever model you choose, on demand.
+      </p>
+      <p>
+        That's the moat Ajay was asking about. It's not about the model — it's about who owns the context layer underneath. Glean does. And building that graph from scratch takes years.
+      </p>
+
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-icon">🔗</div>
+          <div class="pillar-title">100+ Native Connectors</div>
+          <div class="pillar-desc">Jira, Confluence, Slack, Aha, Salesforce, GitHub, Gong, and more — all indexed, all permission-aware.</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🤖</div>
+          <div class="pillar-title">LLM-Agnostic by Design</div>
+          <div class="pillar-desc">Use Gemini, Claude, GPT, or all three. Glean plugs into your model stack — no lock-in, no migration.</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🔒</div>
+          <div class="pillar-title">Permission-Aware at Source</div>
+          <div class="pillar-desc">Enforces access controls from every connected system. Users only see what they're allowed to see.</div>
+        </div>
+      </div>
+
+      <div class="vs-card">
+        <h4>Why Glean Beats Gemini Enterprise Head-to-Head</h4>
+        <div class="vs-row">
+          <div class="vs-check">✓</div>
+          <span><strong>10 GA connectors vs. 100+</strong> — Gemini Enterprise has a narrow connector set. Jira, Aha, Salesforce, Gong, and GitHub are all gaps. Glean has them all, natively, in GA.</span>
+        </div>
+        <div class="vs-row">
+          <div class="vs-check">✓</div>
+          <span><strong>Deep knowledge graph vs. basic keyword search</strong> — Glean maps relationships, roles, activity signals, and content across your entire stack. Gemini Enterprise doesn't come close on context depth.</span>
+        </div>
+        <div class="vs-row">
+          <div class="vs-check">✓</div>
+          <span><strong>Multi-LLM orchestration</strong> — Glean lets you run OpenAI for agentic workflows, Claude for code, and Gemini for processing — simultaneously. No vendor bet required.</span>
+        </div>
+        <div class="vs-row">
+          <div class="vs-check">✓</div>
+          <span><strong>Fast time to value</strong> — Glean deploys in weeks, not months, with out-of-the-box agents that work from day one. No builder-first setup required.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: ENGINEERING OPS / PRODUCT ENG USE CASES -->
+<div class="section">
+  <div class="container">
+    <div class="section-label">For Engineering Operations & Product Engineering</div>
+    <div class="section-title">Built for How Engineering Teams at Five9 Actually Work</div>
+    <div class="section-subtitle">Engineers at Five9 shouldn't have to leave their workflow to find context. Glean brings it to them.</div>
+
+    <div class="card animate">
+      <p>
+        At Five9, product engineering and engineering ops teams are building across a complex stack — shipping AI-first product features while navigating Jira tickets, Aha roadmaps, Confluence docs, Slack threads, and GitHub PRs all at once. The context needed to do that work is scattered. Glean closes that gap.
+      </p>
+
+      <div class="use-case-list">
+        <div class="use-case-row">
+          <div class="use-case-icon">⚡</div>
+          <div class="use-case-body">
+            <strong>Instant cross-system answers</strong>
+            <span>Ask Glean a question that spans Jira, Confluence, and Slack simultaneously. Get one answer with citations — not three separate searches across three tabs.</span>
+          </div>
+        </div>
+        <div class="use-case-row">
+          <div class="use-case-icon">🛠️</div>
+          <div class="use-case-body">
+            <strong>Faster incident resolution (MTTR)</strong>
+            <span>When something breaks, engineers shouldn't spend 40 minutes digging through Slack history and old runbooks. Glean surfaces the relevant docs, past incidents, and code owners in seconds.</span>
+          </div>
+        </div>
+        <div class="use-case-row">
+          <div class="use-case-icon">🚀</div>
+          <div class="use-case-body">
+            <strong>Onboard new engineers in days, not months</strong>
+            <span>New hires can find architecture docs, design decisions, and code context without pinging senior engineers. Five9's headcount is growing — this matters now.</span>
+          </div>
+        </div>
+        <div class="use-case-row">
+          <div class="use-case-icon">🔄</div>
+          <div class="use-case-body">
+            <strong>Cross-dept context for product decisions</strong>
+            <span>When product engineering builds new AI features, they need context from customer calls (Gong), support tickets, GTM input, and design docs. Glean connects all of it — permission-aware — in one search.</span>
+          </div>
+        </div>
+        <div class="use-case-row">
+          <div class="use-case-icon">🤝</div>
+          <div class="use-case-body">
+            <strong>Works alongside Cursor, Copilot, and Claude</strong>
+            <span>Glean doesn't replace coding tools — it extends them. Engineers use Cursor for code gen and Glean for everything else: docs, specs, decisions, architecture. Glean even integrates into Cursor via MCP.</span>
+          </div>
+        </div>
+        <div class="use-case-row">
+          <div class="use-case-icon">📋</div>
+          <div class="use-case-body">
+            <strong>Custom engineering agents — no builders required</strong>
+            <span>Build a PR reviewer agent, an on-call triage bot, or a sprint readiness checker — all trained on Five9's internal knowledge. Agents are accessible company-wide, not just for technical teams.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: CRESTA + DATABRICKS -->
+<div class="section">
+  <div class="container">
+    <div class="section-label">Proof Points</div>
+    <div class="section-title">How We Power Engineering at Cresta and Databricks</div>
+    <div class="section-subtitle">Two engineering-first companies — both facing the same knowledge fragmentation problem Five9 is dealing with today.</div>
+
+    <div class="customer-grid">
+      <!-- CRESTA -->
+      <div class="customer-card animate">
+        <div class="customer-logo-row">
+          <div class="logo-badge">Cresta</div>
+          <div class="customer-badge">✓ Customer</div>
+        </div>
+        <h4>Ending "Death by DM" for Engineering</h4>
+        <p>
+          Cresta — a fellow AI contact center company and Five9 partner — ran a multi-month competitive eval against Notion AI and ChatGPT Enterprise. Their engineering team's core complaint: critical context was scattered across Slack, Notion, Google Drive, Salesforce, and Gong, leading to what their leaders called <em>"death by DM."</em>
+        </p>
+        <p>
+          With headcount doubling, new engineers couldn't ramp fast enough and senior engineers were drowning in repetitive Slack questions. ChatGPT Enterprise failed to get more than 3 connectors working. Glean handled all of them — self-hosted on AWS as required — and won.
+        </p>
+        <p style="font-size: 13px; color: #6e6e73;">
+          <em>"I heard about Glean because we have an ML engineer that came from Glean and said, 'I wish we had Glean.' Enterprise search is a P0 for Cresta at this point."</em><br/>— Ryan Muir, PM, Cresta
+        </p>
+        <div class="win-stat">Won vs. Notion AI + ChatGPT Enterprise · Org-wide deployment</div>
+      </div>
+
+      <!-- DATABRICKS -->
+      <div class="customer-card animate">
+        <div class="customer-logo-row">
+          <div class="logo-badge">Databricks</div>
+          <div class="customer-badge">✓ Customer</div>
+        </div>
+        <h4>The Engineering Context Layer for AI-Native Teams</h4>
+        <p>
+          Databricks engineering teams use Glean as the <strong>enterprise context layer</strong> under their RAG and agentic projects — unifying specs, code, tickets, and design docs so agents can reliably reason over engineering knowledge without rebuilding that layer app by app.
+        </p>
+        <p>
+          For a company shipping at Databricks' speed, the ability to find the right context — across GitHub, Jira, Confluence, Slack, and internal tooling — without breaking flow state is foundational to engineering productivity.
+        </p>
+        <p style="font-size: 13px; color: #6e6e73;">
+          Databricks joins Uber, Airbnb, LinkedIn, and NVIDIA as engineering-first teams that have standardized on Glean as their internal AI context platform.
+        </p>
+        <div class="win-stat">Used as engineering context layer for RAG & agents</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER CTA -->
+<div class="footer-cta animate">
+  <h3>Let's show you what this looks like inside Five9's stack.</h3>
+  <p>Happy to walk through a live demo — scoped specifically to engineering operations, product eng workflows, and how this sits alongside the tools Five9 already uses.</p>
+  <a href="mailto:charlie.selna@glean.com" class="cta-btn">Set Up a Demo →</a>
+</div>
+
+<script>
+  // Scroll-triggered animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.animate').forEach(el => observer.observe(el));
+
+  // PDF export
+  if (window.GleanBridge) {
+    window.GleanBridge.postMessage({ actionId: 'export-pdf', type: 'glean-add-menu', metadata: { label: 'Export as PDF', icon: 'export' } });
+    window.GleanBridge.onMessage('action', function(data) {
+      if (data.actionId === 'export-pdf') window.print();
+    });
+  }
+</script>
+</body>
+</html>
